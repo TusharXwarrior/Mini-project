@@ -53,8 +53,8 @@ export default function App() {
               — College Project Showcase (Part 2: Express & MongoDB Integration)
             </div>
             <div className="flex items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium border border-emerald-200 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 MongoDB Connected
               </span>
               <span>Node.js • Express • React • Tailwind</span>

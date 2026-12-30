@@ -259,7 +259,7 @@ export default function StudentForm() {
           <button
             type="button"
             onClick={() => handleFillSample(0)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition whitespace-nowrap"
             title="Auto-fills an at-risk student profile for testing"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
@@ -268,7 +268,7 @@ export default function StudentForm() {
           <button
             type="button"
             onClick={() => handleFillSample(1)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap"
             title="Auto-fills a regular student profile for testing"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />

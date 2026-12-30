@@ -115,6 +115,8 @@ export default function Dashboard() {
   const handleSeedDemoData = async () => {
     setIsSeeding(true);
     setActionMessage("");
+    let seededCount = 0;
+    let firstError = null;
     try {
       for (const item of initialStudents) {
         try {
@@ -135,13 +137,21 @@ export default function Dashboard() {
             scholarship: item.scholarship,
             feeStatus: item.feeStatus,
           });
-        } catch {
-          // ignore duplicate
+          seededCount += 1;
+        } catch (itemErr) {
+          if (!firstError) firstError = itemErr;
         }
       }
-      setActionMessage("Demo students successfully seeded into MongoDB!");
-      setTimeout(() => setActionMessage(""), 5000);
-      await fetchStudentsList();
+      if (seededCount > 0) {
+        setActionMessage(`${seededCount} demo students successfully seeded into MongoDB!`);
+        setTimeout(() => setActionMessage(""), 5000);
+        await fetchStudentsList();
+      } else if (firstError && !firstError.response) {
+        setError("Could not connect to Backend API to seed demo data. Please ensure the server is running.");
+      } else {
+        setActionMessage("Demo students already exist in database.");
+        setTimeout(() => setActionMessage(""), 5000);
+      }
     } catch (err) {
       console.error("Seeding error:", err);
       alert("Error seeding demo students.");
@@ -288,9 +298,15 @@ export default function Dashboard() {
             <span className="text-3xl font-extrabold text-rose-600">
               {loading ? "..." : highRiskCount}
             </span>
-            <span className="text-xs text-rose-700 font-medium bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-              Needs Immediate Support
-            </span>
+            {highRiskCount > 0 ? (
+              <span className="text-xs text-rose-700 font-medium bg-rose-50 px-2 py-0.5 rounded border border-rose-200 whitespace-nowrap">
+                Needs Immediate Support
+              </span>
+            ) : (
+              <span className="text-xs text-slate-600 font-medium bg-slate-100 px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap">
+                {loading ? "Checking..." : error ? "Unavailable" : "No Immediate Alerts"}
+              </span>
+            )}
           </div>
           <p className="text-xs text-slate-500 mt-2">
             Students flagged by the ML model with risk probability &ge; 65%.
@@ -308,13 +324,27 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-emerald-700 flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              Active
-            </span>
-            <span className="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-              ML Inference Online
-            </span>
+            {error ? (
+              <>
+                <span className="text-2xl font-bold text-rose-700 flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                  Offline
+                </span>
+                <span className="text-xs text-rose-700 font-medium bg-rose-50 px-2 py-0.5 rounded border border-rose-200 whitespace-nowrap">
+                  Backend Unreachable
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-2xl font-bold text-emerald-700 flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  Active
+                </span>
+                <span className="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 whitespace-nowrap">
+                  ML Inference Online
+                </span>
+              </>
+            )}
           </div>
           <p className="text-xs text-slate-500 mt-2">
             Automated multi-factor evaluation scoring dropout risk probability.
@@ -556,6 +586,33 @@ export default function Dashboard() {
               </tbody>
             </table>
           </div>
+        ) : error ? (
+          <div className="py-16 px-4 text-center space-y-3">
+            <AlertCircle className="w-10 h-10 text-rose-300 mx-auto" />
+            <h3 className="text-base font-semibold text-slate-700">
+              Unable to Load Student Records
+            </h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              Backend API is currently unreachable. Please start the backend server or check your API configuration.
+            </p>
+            <div className="pt-2 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={fetchStudentsList}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg text-white bg-rose-600 hover:bg-rose-700 transition"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Retry Connection
+              </button>
+              <Link
+                to="/student-form"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                Add Student
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className="py-16 px-4 text-center space-y-3">
             <Database className="w-10 h-10 text-slate-300 mx-auto" />
@@ -591,17 +648,17 @@ export default function Dashboard() {
         {/* Table Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
           <span>AI Prediction Model: Active Inference Engine (MongoDB Backend)</span>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               Low Risk (&lt;38%)
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
               Medium Risk (38–64%)
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-500" />
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
               High Risk (&ge;65%)
             </span>
           </div>
