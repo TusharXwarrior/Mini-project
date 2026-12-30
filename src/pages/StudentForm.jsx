@@ -225,8 +225,12 @@ export default function StudentForm() {
       }
     } catch (err) {
       console.error("API submission error:", err);
-      const backendMessage =
-        err.response?.data?.message || "Unable to save student data. Please try again.";
+      const backendMessage = err.response?.data?.message ||
+        (err.code === "ECONNABORTED" || err.response?.status === 504
+          ? "The server took too long to respond. Please check the dashboard before trying again."
+          : !err.response
+            ? "Could not reach the server. Please check your connection and try again."
+            : "Unable to save student data. Please try again.");
       setServerError(backendMessage);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
@@ -291,9 +295,6 @@ export default function StudentForm() {
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold">{serverError}</div>
-            <p className="text-xs text-rose-600 mt-0.5">
-              Please check your values or verify that the backend server is reachable on port 5000.
-            </p>
           </div>
         </div>
       )}
