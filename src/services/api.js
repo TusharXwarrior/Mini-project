@@ -1,14 +1,17 @@
 import axios from "axios";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+  import.meta.env.PROD
+    ? "https://edurisk-api.onrender.com/api"
+    : import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10000,
+  // Free Render instances may take time to wake up.
+  timeout: 65000,
 });
 
 export const getStudents = async () => {
